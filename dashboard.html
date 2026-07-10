@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - DigiSell</title>
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- GLOBAL RULES & VARIABLES --- */
+        :root {
+            --primary-color: #9333ea; /* Ungu */
+            --primary-hover: #a855f7;
+            --bg-dark: #111827; /* Abu-abu Gelap (Background) */
+            --bg-card: #1f2937; /* Abu-abu (Card) */
+            --text-primary: #f9fafb; /* Putih keabuan */
+            --text-secondary: #9ca3af; /* Abu-abu muda */
+            --border-color: #374151;
+            
+            --font-family: 'Poppins', sans-serif;
+            --border-radius: 12px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            --spacing-unit: 8px;
+            --transition: all 0.3s ease;
+            --sidebar-width: 260px;
+        }
+
+        /* --- RESET & BASE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        a {
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .dashboard-layout {
+            display: flex;
+        }
+
+        /* --- 1. SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-card);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: calc(var(--spacing-unit) * 3);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease-in-out;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: calc(var(--spacing-unit) * 4);
+            text-align: center;
+        }
+
+        .sidebar-logo span {
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar-menu-item {
+            margin-bottom: var(--spacing-unit);
+        }
+
+        .sidebar-menu-link {
+            display: block;
+            padding: calc(var(--spacing-unit) * 1.5) calc(var(--spacing-unit) * 2);
+            border-radius: 8px;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .sidebar-menu-link:hover {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+        }
+
+        .sidebar-menu-item.active .sidebar-menu-link {
+            background-color: var(--primary-color);
+            color: var(--text-primary);
+        }
+
+        /* --- MAIN CONTENT WRAPPER --- */
+        .main-wrapper {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        /* --- 2. TOP BAR --- */
+        .top-bar {
+            background-color: var(--bg-card);
+            padding: calc(var(--spacing-unit) * 2) calc(var(--spacing-unit) * 4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .sidebar-toggle .bar {
+            display: block;
+            width: 25px;
+            height: 3px;
+            margin: 5px auto;
+            background-color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: calc(var(--spacing-unit) * 2);
+        }
+
+        .logout-btn {
+            background-color: var(--primary-color);
+            color: var(--text-primary);
+            border: none;
+            padding: var(--spacing-unit) calc(var(--spacing-unit) * 2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* --- 3. MAIN CONTENT --- */
+        .main-content {
+            padding: calc(var(--spacing-unit) * 4);
+        }
+
+        .content-header {
+            margin-bottom: calc(var(--spacing-unit) * 4);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: calc(var(--spacing-unit) * 3);
+            margin-bottom: calc(var(--spacing-unit) * 4);
+        }
+
+        .summary-card {
+            background-color: var(--bg-card);
+            padding: calc(var(--spacing-unit) * 3);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card h3 {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: var(--spacing-unit);
+        }
+
+        .summary-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        /* --- 4. CHARTS --- */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: calc(var(--spacing-unit) * 3);
+            margin-bottom: calc(var(--spacing-unit) * 4);
+        }
+
+        .chart-container {
+            background-color: var(--bg-card);
+            padding: calc(var(--spacing-unit) * 3);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: 350px;
+        }
+
+        .chart-container h3 {
+            margin-bottom: calc(var(--spacing-unit) * 2);
+            text-align: center;
+        }
+
+        /* --- 5. TRANSACTIONS TABLE --- */
+        .table-container {
+            background-color: var(--bg-card);
+            padding: calc(var(--spacing-unit) * 3);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .transactions-table th, .transactions-table td {
+            padding: calc(var(--spacing-unit) * 1.5);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .transactions-table th {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .status {
+            padding: calc(var(--spacing-unit) * 0.5) var(--spacing-unit);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status.success {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .status.pending {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .status.failed {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .top-bar {
+                padding: calc(var(--spacing-unit) * 2);
+            }
+            .main-content {
+                padding: calc(var(--spacing-unit) * 2);
+            }
+            .user-info span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <!-- 1. SIDEBAR -->
+        <aside class="sidebar">
+            <h1 class="sidebar-logo">Digi<span>Sell</span></h1>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item active">
+                    <a href="#" class="sidebar-menu-link">Dashboard</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link">Produk</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link">Transaksi</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link">Laporan</a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="#" class="sidebar-menu-link">Pengaturan</a>
+                </li>
+            </ul>
+        </aside>
+
+        <div class="main-wrapper">
+            <!-- 2. TOP BAR -->
+            <header class="top-bar">
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+                <div class="user-info">
+                    <span>Halo, Penjual!</span>
+                    <button class="logout-btn">Logout</button>
+                </div>
+            </header>
+
+            <!-- 3. KONTEN UTAMA -->
+            <main class="main-content">
+                <div class="content-header">
+                    <h2>Ringkasan</h2>
+                </div>
+
+                <section class="summary-grid">
+                    <div class="summary-card">
+                        <h3>Total Penjualan</h3>
+                        <p class="value">Rp 12.500.000</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Total Transaksi</h3>
+                        <p class="value">87</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Produk Terjual</h3>
+                        <p class="value">112</p>
+                    </div>
+                </section>
+
+                <!-- 4. CHART RINGKASAN -->
+                <section class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Penjualan 1 Bulan Terakhir</h3>
+                        <canvas id="monthlySalesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Penjualan 1 Minggu Terakhir</h3>
+                        <canvas id="weeklySalesChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- 5. TABEL TRANSAKSI -->
+                <section class="table-container">
+                    <h3>Transaksi Terbaru</h3>
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Produk</th>
+                                <th>Email</th>
+                                <th>Nomor HP</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>DE-1678886400</td>
+                                <td>Template Desain Premium</td>
+                                <td>user1@example.com</td>
+                                <td>081234567890</td>
+                                <td><span class="status success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>DE-1678882800</td>
+                                <td>E-book Panduan SEO</td>
+                                <td>user2@example.com</td>
+                                <td>081234567891</td>
+                                <td><span class="status success">Success</span></td>
+                            </tr>
+                            <tr>
+                                <td>DE-1678879200</td>
+                                <td>Video Course JavaScript</td>
+                                <td>user3@example.com</td>
+                                <td>081234567892</td>
+                                <td><span class="status pending">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>DE-1678875600</td>
+                                <td>Template Desain Premium</td>
+                                <td>user4@example.com</td>
+                                <td>081234567893</td>
+                                <td><span class="status failed">Failed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- SIDEBAR TOGGLE ---
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const body = document.body;
+
+        sidebarToggle.addEventListener('click', () => {
+            body.classList.toggle('sidebar-open');
+        });
+
+        // --- CHART.JS SETUP ---
+        const chartOptions = {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#9ca3af' },
+                    grid: { color: '#374151' }
+                },
+                x: {
+                    ticks: { color: '#9ca3af' },
+                    grid: { color: 'transparent' }
+                }
+            }
+        };
+
+        // Monthly Sales Chart (Bar)
+        const monthlyCtx = document.getElementById('monthlySalesChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+                datasets: [{
+                    label: 'Penjualan',
+                    data: [3500000, 2800000, 4200000, 2000000],
+                    backgroundColor: 'rgba(147, 51, 234, 0.6)',
+                    borderColor: 'rgba(147, 51, 234, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Weekly Sales Chart (Line)
+        const weeklyCtx = document.getElementById('weeklySalesChart').getContext('2d');
+        new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+                datasets: [{
+                    label: 'Penjualan',
+                    data: [250000, 400000, 300000, 550000, 450000, 700000, 600000],
+                    fill: true,
+                    backgroundColor: 'rgba(147, 51, 234, 0.2)',
+                    borderColor: 'rgba(147, 51, 234, 1)',
+                    tension: 0.3
+                }]
+            },
+            options: chartOptions
+        });
+    });
+    </script>
+
+</body>
+</html>

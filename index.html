@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DigiSell - Jual Beli Produk Digital</title>
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Midtrans Snap.js -->
+    <!-- TODO: Ganti `client-key` dengan Client Key Midtrans Sandbox Anda -->
+    <script type="text/javascript"
+      src="https://app.sandbox.midtrans.com/snap/snap.js"
+      data-client-key="Mid-client-eJVJsKhXTcs13GIl"></script>
+
+    <style>
+        /* --- GLOBAL RULES & VARIABLES --- */
+        :root {
+            --primary-color: #9333ea; /* Ungu */
+            --primary-hover: #a855f7;
+            --bg-dark: #111827; /* Abu-abu Gelap (Background) */
+            --bg-card: #1f2937; /* Abu-abu (Card) */
+            --text-primary: #f9fafb; /* Putih keabuan */
+            --text-secondary: #9ca3af; /* Abu-abu muda */
+            --border-color: #374151;
+            
+            --font-family: 'Poppins', sans-serif;
+            --border-radius: 12px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            --spacing-unit: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        /* --- RESET & BASE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: var(--primary-hover);
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: calc(var(--spacing-unit) * 8) 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: calc(var(--spacing-unit) * 1.5) calc(var(--spacing-unit) * 3);
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--text-primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+        }
+
+        /* --- 1. NAVBAR --- */
+        .navbar {
+            background-color: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(10px);
+            padding: calc(var(--spacing-unit) * 2) 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 90%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .nav-logo span {
+            color: var(--primary-color);
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: calc(var(--spacing-unit) * 4);
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-toggle {
+            display: none;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .nav-toggle .bar {
+            display: block;
+            width: 25px;
+            height: 3px;
+            margin: 5px auto;
+            background-color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        /* --- 2. HERO SECTION --- */
+        .hero {
+            padding-top: calc(var(--spacing-unit) * 15); /* Extra padding for fixed navbar */
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-unit);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto calc(var(--spacing-unit) * 4) auto;
+        }
+
+        .hero-cta {
+            display: flex;
+            justify-content: center;
+            gap: calc(var(--spacing-unit) * 2);
+            margin-bottom: calc(var(--spacing-unit) * 6);
+        }
+
+        .hero-image {
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-image img {
+            background-color: var(--bg-card);
+        }
+
+        /* --- 3. FEATURES SECTION (Mengapa Memilih Kami) --- */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: calc(var(--spacing-unit) * 6);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: calc(var(--spacing-unit) * 3);
+        }
+
+        .feature-card {
+            background-color: var(--bg-card);
+            padding: calc(var(--spacing-unit) * 3);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: var(--spacing-unit);
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+        }
+
+        /* --- 4. PRODUCTS SECTION --- */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: calc(var(--spacing-unit) * 4);
+        }
+
+        .product-card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-content {
+            padding: calc(var(--spacing-unit) * 3);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-content h3 {
+            font-size: 1.5rem;
+        }
+
+        .product-content p {
+            color: var(--text-secondary);
+            margin: var(--spacing-unit) 0;
+            flex-grow: 1;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: calc(var(--spacing-unit) * 2);
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* --- 5. CTA CHECKOUT SECTION --- */
+        #checkout-section {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        #checkout-section.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .checkout-form-container {
+            background-color: var(--bg-card);
+            padding: calc(var(--spacing-unit) * 5);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 450px;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .checkout-form-container h2 {
+            text-align: center;
+            margin-bottom: calc(var(--spacing-unit) * 3);
+        }
+
+        .form-group {
+            margin-bottom: calc(var(--spacing-unit) * 2);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: var(--spacing-unit);
+            color: var(--text-secondary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: calc(var(--spacing-unit) * 1.5);
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .payment-btn {
+            width: 100%;
+            position: relative;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            margin-top: -10px;
+            display: none; /* Hidden by default */
+        }
+
+        .payment-btn.loading .loader {
+            display: block;
+        }
+        .payment-btn.loading .btn-text {
+            opacity: 0.5;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- 6. FAQ SECTION --- */
+        .faq-item {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-unit);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            text-align: left;
+            padding: calc(var(--spacing-unit) * 2.5);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-answer p {
+            padding: 0 calc(var(--spacing-unit) * 2.5) calc(var(--spacing-unit) * 2.5);
+            color: var(--text-secondary);
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px; /* Adjust as needed */
+        }
+
+        /* --- 7. FOOTER --- */
+        .footer {
+            background-color: var(--bg-card);
+            text-align: center;
+            padding: calc(var(--spacing-unit) * 4) 0;
+            margin-top: calc(var(--spacing-unit) * 8);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 70px; /* Height of navbar */
+                flex-direction: column;
+                background-color: var(--bg-card);
+                width: 100%;
+                text-align: center;
+                transition: 0.3s;
+                gap: 0;
+                box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .nav-item {
+                padding: calc(var(--spacing-unit) * 2) 0;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-toggle.active .bar:nth-child(2) {
+                opacity: 0;
+            }
+            .nav-toggle.active .bar:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+            }
+            .nav-toggle.active .bar:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-cta {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. NAVBAR -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">Digi<span>Sell</span></a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#home" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="#produk" class="nav-link">Produk</a></li>
+                <li class="nav-item"><a href="#faq" class="nav-link">FAQ</a></li>
+                <li class="nav-item"><a href="#kontak" class="nav-link">Kontak</a></li>
+            </ul>
+            <button class="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. HERO SECTION -->
+        <section id="home" class="hero container">
+            <h1>Luncurkan Potensi Digital Anda</h1>
+            <p>Temukan produk digital berkualitas tinggi untuk meningkatkan skill dan produktivitas Anda ke level berikutnya.</p>
+            <div class="hero-cta">
+                <a href="#produk" class="btn btn-primary">Lihat Produk</a>
+                <a href="#produk" class="btn btn-secondary">Beli Sekarang</a>
+            </div>
+            <figure class="hero-image">
+                <img src="https://placehold.co/1200x600/1f2937/9ca3af?text=Mockup+Produk+Digital" alt="Mockup Produk Digital">
+            </figure>
+        </section>
+
+        <!-- 3. SECTION MENGAPA MEMILIH KAMI -->
+        <section id="features" class="container">
+            <h2 class="section-title">Mengapa Memilih Kami?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Produk Berkualitas</h3>
+                    <p>Setiap produk dikurasi untuk memastikan kualitas dan manfaat terbaik bagi Anda.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Akses Selamanya</h3>
+                    <p>Cukup sekali beli, Anda akan mendapatkan akses seumur hidup tanpa biaya tambahan.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Cocok untuk Pemula</h3>
+                    <p>Materi dan panduan dirancang agar mudah dipahami bahkan oleh pemula sekalipun.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Hemat & Ramah Lingkungan</h3>
+                    <p>Produk digital mengurangi jejak karbon dan lebih hemat biaya tanpa ongkos kirim.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SECTION PRODUK -->
+        <section id="produk" class="container">
+            <h2 class="section-title">Produk Unggulan</h2>
+            <div class="products-grid">
+                <article class="product-card">
+                    <img src="https://placehold.co/600x400/9333ea/f9fafb?text=Template" alt="Template Desain">
+                    <div class="product-content">
+                        <h3>Template Desain Premium</h3>
+                        <p>Koleksi template desain modern untuk media sosial, presentasi, dan branding.</p>
+                        <div class="product-footer">
+                            <span class="product-price">Rp150.000</span>
+                            <button class="btn btn-primary buy-btn" data-id="PROD-01" data-name="Template Desain Premium" data-price="150000">Beli</button>
+                        </div>
+                    </div>
+                </article>
+                <article class="product-card">
+                    <img src="https://placehold.co/600x400/9333ea/f9fafb?text=E-Book" alt="E-book SEO">
+                    <div class="product-content">
+                        <h3>E-book Panduan SEO</h3>
+                        <p>Panduan lengkap untuk mendominasi peringkat Google dan meningkatkan trafik organik.</p>
+                        <div class="product-footer">
+                            <span class="product-price">Rp125.000</span>
+                            <button class="btn btn-primary buy-btn" data-id="PROD-02" data-name="E-book Panduan SEO" data-price="125000">Beli</button>
+                        </div>
+                    </div>
+                </article>
+                <article class="product-card">
+                    <img src="https://placehold.co/600x400/9333ea/f9fafb?text=Course" alt="Video Course">
+                    <div class="product-content">
+                        <h3>Video Course JavaScript</h3>
+                        <p>Belajar JavaScript dari dasar hingga mahir dengan proyek-proyek dunia nyata.</p>
+                        <div class="product-footer">
+                            <span class="product-price">Rp250.000</span>
+                            <button class="btn btn-primary buy-btn" data-id="PROD-03" data-name="Video Course JavaScript" data-price="250000">Beli</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 5. CTA CHECKOUT (MODAL) -->
+        <section id="checkout-section">
+            <div class="checkout-form-container">
+                <button class="close-btn" id="close-checkout-btn">&times;</button>
+                <h2>Formulir Pembayaran</h2>
+                <form id="payment-form">
+                    <input type="hidden" id="order_id" name="order_id">
+                    <input type="hidden" id="gross_amount" name="gross_amount">
+                    <input type="hidden" id="product_id" name="product_id">
+                    <input type="hidden" id="product_name" name="product_name">
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Nomor HP</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary payment-btn" id="pay-button">
+                        <div class="loader"></div>
+                        <span class="btn-text">Bayar Sekarang</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 6. SECTION FAQ -->
+        <section id="faq" class="container">
+            <h2 class="section-title">Pertanyaan Umum (FAQ)</h2>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-question">Apa itu produk digital?</button>
+                    <div class="faq-answer">
+                        <p>Produk digital adalah produk non-fisik yang dapat diunduh atau diakses secara online, seperti e-book, template, video course, atau software.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Bagaimana saya akan menerima produk setelah membeli?</button>
+                    <div class="faq-answer">
+                        <p>Setelah pembayaran berhasil, Anda akan langsung menerima email berisi link untuk mengunduh atau mengakses produk yang telah Anda beli.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">Apakah ada jaminan uang kembali?</button>
+                    <div class="faq-answer">
+                        <p>Tentu, kami memberikan jaminan uang kembali 100% dalam 7 hari setelah pembelian jika Anda tidak puas dengan produk kami, tanpa syarat.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 7. FOOTER -->
+    <footer id="kontak" class="footer">
+        <p>&copy; 2024 DigiSell. All Rights Reserved.</p>
+        <p>Platform e-commerce untuk produk digital masa depan.</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // --- 1. NAVBAR RESPONSIVE ---
+        const navToggle = document.querySelector('.nav-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+
+        navToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            navToggle.classList.toggle('active');
+        });
+
+        // --- 5. & 6. CHECKOUT & MIDTRANS INTEGRATION ---
+        const checkoutSection = document.getElementById('checkout-section');
+        const closeCheckoutBtn = document.getElementById('close-checkout-btn');
+        const paymentForm = document.getElementById('payment-form');
+        const payButton = document.getElementById('pay-button');
+
+        // Event listener untuk semua tombol "Beli"
+        document.querySelectorAll('.buy-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.dataset.id;
+                const name = this.dataset.name;
+                const price = this.dataset.price;
+
+                // Isi form dengan data produk
+                document.getElementById('product_id').value = id;
+                document.getElementById('product_name').value = name;
+                document.getElementById('gross_amount').value = price;
+
+                // Tampilkan modal checkout
+                checkoutSection.classList.add('show');
+            });
+        });
+
+        // Event listener untuk tombol tutup modal
+        closeCheckoutBtn.addEventListener('click', () => {
+            checkoutSection.classList.remove('show');
+        });
+
+        // Event listener untuk klik di luar modal
+        checkoutSection.addEventListener('click', (e) => {
+            if (e.target === checkoutSection) {
+                checkoutSection.classList.remove('show');
+            }
+        });
+
+        // Event listener untuk form pembayaran
+        paymentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Tampilkan loading
+            payButton.classList.add('loading');
+            payButton.disabled = true;
+
+            // Generate Order ID unik
+            const orderId = 'DE-' + Date.now();
+            document.getElementById('order_id').value = orderId;
+
+            // Ambil data dari form
+            const grossAmount = document.getElementById('gross_amount').value;
+            const productId = document.getElementById('product_id').value;
+            const productName = document.getElementById('product_name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+
+            // Persiapkan payload untuk Midtrans
+            const payload = {
+                transaction_details: {
+                    order_id: orderId,
+                    gross_amount: parseInt(grossAmount)
+                },
+                item_details: [{
+                    id: productId,
+                    price: parseInt(grossAmount),
+                    quantity: 1,
+                    name: productName
+                }],
+                customer_details: {
+                    email: email,
+                    phone: phone
+                }
+            };
+
+            // --- INTEGRASI MIDTRANS SNAP ---
+            // TODO: Ganti `server-key` dengan Server Key Midtrans Sandbox Anda
+            const serverKey = 'Mid-server-FpYHo7aT88MdkpEv8e0CWFws';
+            const proxyUrl = 'https://corsproxy.io/?';
+            const midtransUrl = 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+
+            fetch(proxyUrl + midtransUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    // Enkripsi Server Key ke Base64
+                    'Authorization': 'Basic ' + btoa(serverKey + ':')
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    // Jika token diterima, panggil Snap.js
+                    window.snap.pay(data.token, {
+                        onSuccess: function(result){
+                            alert("Pembayaran berhasil!"); console.log(result);
+                            checkoutSection.classList.remove('show');
+                        },
+                        onPending: function(result){
+                            alert("Menunggu pembayaran Anda!"); console.log(result);
+                            checkoutSection.classList.remove('show');
+                        },
+                        onError: function(result){
+                            alert("Pembayaran gagal!"); console.log(result);
+                        },
+                        onClose: function(){
+                            alert('Anda menutup popup tanpa menyelesaikan pembayaran');
+                        }
+                    });
+                } else {
+                    // Handle jika ada error dari Midtrans (misal: validasi gagal)
+                    console.error('Error from Midtrans:', data);
+                    alert('Gagal membuat transaksi. Cek console untuk detail.');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch Error:', error);
+                alert('Terjadi kesalahan. Tidak dapat terhubung ke server pembayaran.');
+            })
+            .finally(() => {
+                // Sembunyikan loading
+                payButton.classList.remove('loading');
+                payButton.disabled = false;
+            });
+        });
+
+        // --- 7. FAQ ACCORDION ---
+        const faqItems = document.querySelectorAll('.faq-item');
+
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                
+                // Tutup semua item lain
+                faqItems.forEach(otherItem => {
+                    otherItem.classList.remove('active');
+                });
+
+                // Buka/tutup item yang diklik
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    });
+    </script>
+
+</body>
+</html>
